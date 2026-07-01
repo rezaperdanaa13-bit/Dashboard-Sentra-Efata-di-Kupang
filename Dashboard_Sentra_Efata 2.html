@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard Sentra Efata Kupang</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F4EFE4;--card:#FFFCF5;--ink:#1A2724;--dim:#6B7B77;
+  --teal:#0D4744;--teal2:#1A6B67;--teal3:#E3F0EF;
+  --amber:#C8831E;--amber2:#F5A623;--amber3:#FEF3DC;
+  --clay:#B44530;--clay2:#E86B50;--clay3:#FDECEA;
+  --sage:#4A7C59;--sage2:#6FA882;--sage3:#EAF5EE;
+  --plum:#5C3D7A;--plum2:#8B6BAF;--plum3:#F2EDFA;
+  --ocean:#1565A8;--ocean2:#4A90D9;--ocean3:#EDF5FF;
+  --line:#DDD5C0;--line2:#EAE3D2;
+  --r:16px;--rs:10px;
+}
+html{font-family:'Inter',Arial,sans-serif;color:var(--ink);background:var(--bg);}
+body{display:flex;flex-direction:column;min-height:100vh;}
+
+/* ── TOPBAR ───────────────────────────── */
+.topbar{
+  background:linear-gradient(135deg,#0A3330 0%,#0D4744 45%,#155552 100%);
+  color:#fff;padding:0 36px;display:flex;align-items:center;
+  gap:20px;height:70px;position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 20px rgba(0,0,0,0.2);
+}
+.brand{display:flex;align-items:center;gap:12px;flex:1;}
+.brand-icon{width:40px;height:40px;background:var(--amber);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.brand-text strong{font-family:'Fraunces',serif;font-size:18px;font-weight:600;letter-spacing:-.01em;}
+.brand-text span{font-size:11px;color:rgba(255,255,255,0.55);display:block;font-family:'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+.topbar-meta{display:flex;gap:24px;align-items:center;}
+.tmeta{text-align:right;font-size:11px;color:rgba(255,255,255,0.5);}
+.tmeta b{display:block;font-size:13px;font-weight:700;color:#fff;font-family:'JetBrains Mono',monospace;}
+
+/* ── LAYOUT ──────────────────────────── */
+.shell{display:flex;flex:1;}
+
+/* ── SIDENAV ──────────────────────────── */
+aside{
+  width:220px;flex-shrink:0;background:#fff;
+  border-right:1px solid var(--line);
+  padding:28px 0;position:sticky;top:70px;height:calc(100vh - 70px);overflow-y:auto;
+}
+.nav-section{padding:0 16px 8px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);font-weight:700;margin-top:20px;}
+.nav-section:first-child{margin-top:0;}
+.navbtn{
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:11px 20px;border:none;background:none;
+  text-align:left;cursor:pointer;border-radius:0;
+  font-size:13.5px;font-weight:600;color:#4A5E5A;
+  transition:all .15s;position:relative;
+}
+.navbtn .ni{font-size:18px;width:24px;text-align:center;flex-shrink:0;}
+.navbtn:hover{background:var(--teal3);color:var(--teal);}
+.navbtn.active{background:linear-gradient(90deg,var(--teal3),#f0fafa);color:var(--teal);}
+.navbtn.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--teal);border-radius:0 3px 3px 0;}
+.navbtn.active .ni-count{background:var(--teal);color:#fff;}
+.ni-count{
+  margin-left:auto;font-size:10.5px;font-weight:700;
+  background:var(--teal3);color:var(--teal);border-radius:20px;
+  padding:1px 8px;font-family:'JetBrains Mono',monospace;
+}
+
+/* ── MAIN CONTENT ──────────────────────── */
+main{flex:1;overflow:hidden;padding:28px 32px 60px;}
+.panel{display:none;}
+.panel.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.page-title{margin-bottom:22px;}
+.page-title h2{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:var(--teal);letter-spacing:-.02em;}
+.page-title p{font-size:13px;color:var(--dim);margin-top:3px;}
+
+/* ── KPI GRID ──────────────────────────── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.kpi{border-radius:var(--r);padding:18px 20px 16px;position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s;}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,0.1);}
+.kpi-ico{font-size:24px;margin-bottom:8px;}
+.kpi-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;opacity:.75;}
+.kpi-val{font-family:'Fraunces',serif;font-size:32px;font-weight:700;line-height:1.05;margin-top:4px;}
+.kpi-note{font-size:11.5px;margin-top:4px;opacity:.7;}
+.kpi.teal{background:linear-gradient(135deg,#0D4744,#1A6B67);color:#fff;}
+.kpi.amber{background:linear-gradient(135deg,#C8831E,#F5A623);color:#fff;}
+.kpi.clay{background:linear-gradient(135deg,#B44530,#E86B50);color:#fff;}
+.kpi.sage{background:linear-gradient(135deg,#4A7C59,#6FA882);color:#fff;}
+.kpi.plum{background:linear-gradient(135deg,#5C3D7A,#8B6BAF);color:#fff;}
+.kpi.ocean{background:linear-gradient(135deg,#1565A8,#4A90D9);color:#fff;}
+.kpi.light-teal{background:var(--teal3);color:var(--teal);}
+.kpi.light-amber{background:var(--amber3);color:#7A4E0F;}
+.kpi.light-clay{background:var(--clay3);color:#7A2010;}
+.kpi.light-sage{background:var(--sage3);color:#2A5C39;}
+.kpi.light-plum{background:var(--plum3);color:#3D2259;}
+.kpi::after{content:'';position:absolute;right:-18px;bottom:-18px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.1);}
+
+/* ── CARDS ──────────────────────────── */
+.row{display:grid;gap:16px;margin-bottom:16px;}
+.row.c2{grid-template-columns:1.35fr 1fr;}
+.row.c3{grid-template-columns:1fr 1fr 1fr;}
+.row.c1{grid-template-columns:1fr;}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:22px 24px;}
+.card-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;}
+.card-hd h3{font-family:'Fraunces',serif;font-size:17px;font-weight:600;color:var(--teal);line-height:1.25;}
+.card-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--teal3);color:var(--teal);white-space:nowrap;margin-left:8px;}
+.card-sub{font-size:12px;color:var(--dim);margin-bottom:16px;line-height:1.5;}
+.chart-wrap{width:100%;}
+.chart-wrap svg{display:block;width:100%;height:auto;}
+
+/* ── TABLE ──────────────────────────── */
+.tscroll{max-height:420px;overflow-y:auto;border:1px solid var(--line2);border-radius:var(--rs);}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th{padding:9px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:var(--dim);border-bottom:2px solid var(--line);position:sticky;top:0;background:#f9f7f1;z-index:1;}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#FAFAF6;}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11.5px;}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.tag.pns{background:var(--teal3);color:var(--teal);}
+.tag.casn{background:var(--amber3);color:#7A4E0F;}
+.tag.nd{background:#F0EEE8;color:#888;}
+.tag.warn{background:var(--clay3);color:var(--clay);}
+.tag.ok{background:var(--sage3);color:var(--sage);}
+
+/* ── SEARCH ──────────────────────────── */
+.search-wrap{position:relative;margin-bottom:14px;}
+.search-wrap::before{content:'🔍';position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;}
+.searchbox{width:100%;padding:10px 14px 10px 38px;border:1.5px solid var(--line);border-radius:var(--rs);font-size:13.5px;font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);outline:none;transition:border .15s,background .15s;}
+.searchbox:focus{border-color:var(--teal2);background:#fff;}
+
+/* ── BAR INLINE ──────────────────────────── */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:2px;}
+.bar-bg{flex:1;height:8px;background:var(--line2);border-radius:4px;overflow:hidden;}
+.bar-fg{height:100%;border-radius:4px;transition:width .4s ease;}
+
+/* ── MAP ──────────────────────────────── */
+.map-wrap{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:stretch;}
+.map-svg-box{background:#0D4744;border-radius:14px;overflow:hidden;}
+.map-svg-box svg{display:block;width:100%;height:auto;}
+.map-detail{background:linear-gradient(160deg,#0A3330 0%,#0D4744 100%);border-radius:14px;padding:22px;color:#fff;min-height:280px;display:flex;flex-direction:column;}
+.md-empty{margin:auto;text-align:center;color:rgba(255,255,255,0.4);font-size:13px;line-height:1.7;}
+.md-empty .ei{font-size:36px;display:block;margin-bottom:10px;opacity:.6;}
+.md-kab{font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--amber2);margin-bottom:2px;}
+.md-sub{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,0.4);margin-bottom:14px;}
+.md-big{font-family:'Fraunces',serif;font-size:46px;font-weight:700;line-height:1;color:#fff;}
+.md-unit{font-size:11px;color:rgba(255,255,255,0.5);margin-bottom:18px;text-transform:uppercase;letter-spacing:.08em;}
+.md-rows{flex:1;overflow-y:auto;}
+.md-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12.5px;}
+.md-row:last-child{border-bottom:none;}
+.md-row .num{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--amber2);}
+.md-names{margin-top:6px;max-height:200px;overflow-y:auto;}
+.md-name{padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:12px;}
+.md-name span{opacity:.5;}
+
+/* ── MAP NODES ──────────────────────────────── */
+.map-node{cursor:pointer;}
+.map-node:hover circle.main-circle{opacity:.85;r:attr(r); transform:scale(1.12);transform-origin:center;}
+.map-node.selected circle.main-circle{stroke-width:3.5 !important;stroke:#FFD166 !important;}
+
+/* ── LEGEND ──────────────────────────────── */
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;}
+.li{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);}
+.ld{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+
+/* ── PROGRESS RING ──────────────────────────── */
+.ring-group{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;}
+.ring-item{text-align:center;}
+.ring-item svg{display:block;margin:0 auto;}
+.ring-label{font-size:11px;color:var(--dim);margin-top:6px;font-weight:600;}
+
+/* ── FOOTER ──────────────────────────────── */
+footer{background:#fff;border-top:1px solid var(--line2);padding:14px 36px;font-size:11.5px;color:var(--dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+
+@media(max-width:900px){
+  aside{display:none;}
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .row.c2,.row.c3{grid-template-columns:1fr;}
+  .map-wrap{grid-template-columns:1fr;}
+  main{padding:20px 16px 40px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ TOPBAR ════════════════════════════════════════ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🤝</div>
+    <div class="brand-text">
+      <strong>Sentra Efata Kupang</strong>
+      <span>Kementerian Sosial RI &middot; Nusa Tenggara Timur</span>
+    </div>
+  </div>
+  <div class="topbar-meta">
+    <div class="tmeta">Update Data<b>01 Juni 2026</b></div>
+    <div class="tmeta">Wilayah Cakupan<b>22 Kab/Kota NTT + Klungkung</b></div>
+    <div class="tmeta">Status<b style="color:#6EE7B7;">● Aktif 2026</b></div>
+  </div>
+</header>
+
+<div class="shell">
+
+<!-- ═══ SIDENAV ════════════════════════════════════════ -->
+<aside>
+  <div class="nav-section">Program</div>
+  <button class="navbtn active" data-tab="atensi">
+    <span class="ni">📊</span> Realisasi Atensi
+  </button>
+  <button class="navbtn" data-tab="wilayah">
+    <span class="ni">🗺️</span> Peta Penyaluran
+  </button>
+
+  <div class="nav-section">Sumber Daya</div>
+  <button class="navbtn" data-tab="pegawai">
+    <span class="ni">🏛️</span> Pegawai
+    <span class="ni-count">110</span>
+  </button>
+  <button class="navbtn" data-tab="pendamping">
+    <span class="ni">🤲</span> Pendamping
+    <span class="ni-count">72</span>
+  </button>
+</aside>
+
+<!-- ═══ MAIN ════════════════════════════════════════ -->
+<main>
+
+<!-- ── ATENSI ─────────────────────────────── -->
+<section class="panel active" id="atensi">
+  <div class="page-title">
+    <h2>📊 Realisasi Program ATENSI 2026</h2>
+    <p>Pemantauan target dan realisasi penerima manfaat per klaster layanan sosial</p>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi teal"><div class="kpi-ico">🎯</div><div class="kpi-lbl">Target PM Atensi</div><div class="kpi-val">3.324</div><div class="kpi-note">7 klaster layanan</div></div>
+    <div class="kpi amber"><div class="kpi-ico">📋</div><div class="kpi-lbl">Realisasi Tercatat</div><div class="kpi-val">2.801</div><div class="kpi-note">84% dari target</div></div>
+    <div class="kpi sage"><div class="kpi-ico">✅</div><div class="kpi-lbl">Data Sudah BNBA</div><div class="kpi-val">1.417</div><div class="kpi-note">43% tervalidasi by-name</div></div>
+    <div class="kpi clay"><div class="kpi-ico">⚠️</div><div class="kpi-lbl">Selisih Kurang Data</div><div class="kpi-val">−1.384</div><div class="kpi-note">4 klaster perlu pelengkapan</div></div>
+  </div>
+  <div class="row c2">
+    <div class="card">
+      <div class="card-hd"><h3>Target vs. Realisasi per Klaster</h3></div>
+      <div class="card-sub">Batang dalam = realisasi tercatat · garis luar = target · merah = melebihi target</div>
+      <div class="chart-wrap" id="ch_bullet"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>Kelengkapan Data BNBA</h3></div>
+      <div class="card-sub">Proporsi data yang sudah by-name by-address dari total realisasi</div>
+      <div class="chart-wrap" id="ch_bnba"></div>
+      <div class="legend" id="leg_bnba"></div>
+    </div>
+  </div>
+  <div class="row c3">
+    <div class="kpi light-teal" style="border-radius:var(--r)">
+      <div class="kpi-ico">🏠</div><div class="kpi-lbl">Residensial (Jan)</div>
+      <div class="kpi-val" style="font-size:38px;">86</div>
+      <div class="kpi-note">PM masuk layanan residensial</div>
+    </div>
+    <div class="kpi light-sage" style="border-radius:var(--r)">
+      <div class="kpi-ico">📍</div><div class="kpi-lbl">Masih di Sentra</div>
+      <div class="kpi-val" style="font-size:38px;">57</div>
+      <div class="kpi-note">66% masih dalam pendampingan</div>
+    </div>
+    <div class="kpi light-amber" style="border-radius:var(--r)">
+      <div class="kpi-ico">🛠️</div><div class="kpi-lbl">Program Vokasional</div>
+      <div class="kpi-val" style="font-size:38px;">43</div>
+      <div class="kpi-note">PM pelatihan keterampilan kerja</div>
+    </div>
+  </div>
+  <div class="row c1">
+    <div class="card">
+      <div class="card-hd"><h3>Rekap Lengkap per Klaster</h3><span class="card-badge">Tahun 2026</span></div>
+      <div class="card-sub">Perbandingan target, realisasi, dan data BNBA yang sudah tervalidasi</div>
+      <table>
+        <thead><tr><th>No</th><th>Klaster</th><th>Target</th><th>Realisasi</th><th>% Capaian</th><th>Sudah BNBA</th><th>Selisih</th><th>Status</th></tr></thead>
+        <tbody id="tbl_klaster"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ── WILAYAH ─────────────────────────────── -->
+<section class="panel" id="wilayah">
+  <div class="page-title">
+    <h2>🗺️ Peta Penyaluran Bantuan ATENSI</h2>
+    <p>Klik kabupaten/kota pada peta untuk melihat rincian penyaluran bantuan</p>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi teal"><div class="kpi-ico">📦</div><div class="kpi-lbl">Total PM Tersalurkan</div><div class="kpi-val" id="kpi_total">—</div><div class="kpi-note">Dari seluruh sheet BNBA</div></div>
+    <div class="kpi clay"><div class="kpi-ico">🥇</div><div class="kpi-lbl">Wilayah Terbanyak</div><div class="kpi-val" style="font-size:20px;">Alor</div><div class="kpi-note">405 PM tersalurkan</div></div>
+    <div class="kpi sage"><div class="kpi-ico">🌏</div><div class="kpi-lbl">Cakupan Wilayah</div><div class="kpi-val" id="kpi_cakupan">—</div><div class="kpi-note">dari 23 wilayah sudah tersentuh</div></div>
+    <div class="kpi light-amber"><div class="kpi-ico">📌</div><div class="kpi-lbl">Di Luar Cakupan</div><div class="kpi-val" id="kpi_luar">—</div><div class="kpi-note">PM dari luar NTT/Klungkung</div></div>
+  </div>
+  <div class="row c1">
+    <div class="card">
+      <div class="card-hd"><h3>Peta Interaktif Penyaluran ATENSI</h3><span class="card-badge">Klik untuk detail</span></div>
+      <div class="card-sub">Ukuran titik = jumlah PM · warna = intensitas penyaluran · Klik titik kabupaten untuk melihat rincian per klaster</div>
+      <div class="map-wrap">
+        <div class="map-svg-box"><div id="mapWilayah"></div></div>
+        <div class="map-detail" id="mapDetailWilayah">
+          <div class="md-empty"><span class="ei">👆</span>Klik salah satu titik<br>pada peta untuk melihat<br>rincian penyaluran bantuan</div>
+        </div>
+      </div>
+      <div class="legend" style="margin-top:14px;">
+        <div class="li"><span class="ld" style="background:#D8CFB8"></span>Belum ada data</div>
+        <div class="li"><span class="ld" style="background:#F5A623"></span>1–50 PM</div>
+        <div class="li"><span class="ld" style="background:#1A6B67"></span>51–150 PM</div>
+        <div class="li"><span class="ld" style="background:#B44530"></span>150+ PM</div>
+      </div>
+    </div>
+  </div>
+  <div class="row c2">
+    <div class="card">
+      <div class="card-hd"><h3>Jumlah PM per Kab/Kota</h3></div>
+      <div class="card-sub">Diurutkan dari penyaluran terbanyak</div>
+      <div class="chart-wrap" id="ch_wilayah"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>Komposisi Klaster — Top 8 Wilayah</h3></div>
+      <div class="card-sub">Rincian jenis layanan ATENSI per wilayah</div>
+      <div class="chart-wrap" id="ch_stack"></div>
+      <div class="legend" id="leg_stack"></div>
+    </div>
+  </div>
+  <div class="row c1">
+    <div class="card">
+      <div class="card-hd"><h3>Rekap Lengkap 23 Wilayah</h3><span class="card-badge">Bukti Realisasi ATENSI 2026</span></div>
+      <div class="card-sub">Data penyaluran per kabupaten/kota berdasarkan file BNBA</div>
+      <table><thead><tr><th>No</th><th>Kabupaten / Kota</th><th>Total PM</th><th>Proporsi</th></tr></thead><tbody id="tbl_wilayah"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ── PEGAWAI ─────────────────────────────── -->
+<section class="panel" id="pegawai">
+  <div class="page-title">
+    <h2>🏛️ Komposisi Pegawai Sentra Efata</h2>
+    <p>Nominatif seluruh ASN yang bertugas di Sentra Efata Kupang</p>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi teal"><div class="kpi-ico">👥</div><div class="kpi-lbl">Total Pegawai</div><div class="kpi-val">110</div><div class="kpi-note">Seluruh ASN dalam nominatif</div></div>
+    <div class="kpi ocean"><div class="kpi-ico">📜</div><div class="kpi-lbl">PNS Tetap</div><div class="kpi-val">46</div><div class="kpi-note">42% dari total pegawai</div></div>
+    <div class="kpi amber"><div class="kpi-ico">🆕</div><div class="kpi-lbl">CASN 2025</div><div class="kpi-val">58</div><div class="kpi-note">53% — gelombang pegawai baru</div></div>
+    <div class="kpi light-clay"><div class="kpi-ico">⚙️</div><div class="kpi-lbl">Data Belum Lengkap</div><div class="kpi-val" style="font-size:38px;">6</div><div class="kpi-note">NIP/Pangkat belum terisi</div></div>
+  </div>
+  <div class="row c2">
+    <div class="card">
+      <div class="card-hd"><h3>10 Jabatan Terbanyak</h3></div>
+      <div class="card-sub">Operator Layanan Operasional mendominasi struktur organisasi</div>
+      <div class="chart-wrap" id="ch_jab_peg"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>Status Kepegawaian</h3></div>
+      <div class="card-sub">Distribusi PNS, CASN, dan data belum lengkap</div>
+      <div class="chart-wrap" id="ch_status_peg"></div>
+      <div class="legend" id="leg_status_peg"></div>
+    </div>
+  </div>
+  <div class="row c1">
+    <div class="card">
+      <div class="card-hd"><h3>Daftar Nominatif Pegawai</h3><span class="card-badge">110 Orang</span></div>
+      <div class="card-sub">Ketik nama, jabatan, atau NIP untuk mencari data pegawai</div>
+      <div class="search-wrap"><input class="searchbox" id="srch_peg" type="text" placeholder="Cari nama, jabatan, atau NIP..."></div>
+      <div class="tscroll"><table>
+        <thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Jabatan</th><th>Pangkat</th><th>Status</th></tr></thead>
+        <tbody id="tbl_peg"></tbody>
+      </table></div>
+      <div style="margin-top:8px;font-size:11.5px;color:var(--dim);" id="peg_count"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PENDAMPING ─────────────────────────────── -->
+<section class="panel" id="pendamping">
+  <div class="page-title">
+    <h2>🤲 Pendamping Sosial Sentra Efata</h2>
+    <p>Nominatif tenaga pendamping beserta sebaran asal wilayah</p>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi teal"><div class="kpi-ico">🤲</div><div class="kpi-lbl">Total Pendamping</div><div class="kpi-val">72</div><div class="kpi-note">Tenaga pendamping aktif</div></div>
+    <div class="kpi amber"><div class="kpi-ico">📍</div><div class="kpi-lbl">Wilayah Asal</div><div class="kpi-val">20</div><div class="kpi-note">Kab/kota se-NTT terwakili</div></div>
+    <div class="kpi clay"><div class="kpi-ico">🏆</div><div class="kpi-lbl">Asal Terbanyak</div><div class="kpi-val" style="font-size:20px;">Kota Kupang</div><div class="kpi-note">21 pendamping (29%)</div></div>
+    <div class="kpi plum"><div class="kpi-ico">⭐</div><div class="kpi-lbl">Golongan Dominan</div><div class="kpi-val">IX</div><div class="kpi-note">43 pendamping (60%)</div></div>
+  </div>
+  <div class="row c1">
+    <div class="card">
+      <div class="card-hd"><h3>Peta Sebaran Asal Pendamping</h3><span class="card-badge">Klik untuk daftar nama</span></div>
+      <div class="card-sub">Klik kabupaten/kota untuk melihat daftar lengkap pendamping yang berasal dari sana</div>
+      <div class="map-wrap">
+        <div class="map-svg-box"><div id="mapPendamping"></div></div>
+        <div class="map-detail" id="mapDetailPendamping">
+          <div class="md-empty"><span class="ei">👆</span>Klik salah satu titik<br>untuk melihat daftar<br>nama pendamping</div>
+        </div>
+      </div>
+      <div class="legend" style="margin-top:14px;">
+        <div class="li"><span class="ld" style="background:#D8CFB8"></span>0 orang</div>
+        <div class="li"><span class="ld" style="background:#F5A623"></span>1–3 orang</div>
+        <div class="li"><span class="ld" style="background:#1A6B67"></span>4–8 orang</div>
+        <div class="li"><span class="ld" style="background:#B44530"></span>9+ orang</div>
+      </div>
+    </div>
+  </div>
+  <div class="row c2">
+    <div class="card">
+      <div class="card-hd"><h3>Sebaran Asal Wilayah</h3></div>
+      <div class="card-sub">Jumlah pendamping per kabupaten/kota asal</div>
+      <div class="chart-wrap" id="ch_asal_pen"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>Jabatan &amp; Golongan</h3></div>
+      <div class="card-sub">Distribusi jabatan fungsional dan golongan kepangkatan</div>
+      <div class="chart-wrap" id="ch_jab_pen"></div>
+      <div class="legend" id="leg_jab_pen"></div>
+      <div style="height:16px"></div>
+      <div class="card-sub" style="margin-bottom:10px;border-top:1px solid var(--line2);padding-top:14px;">Distribusi Golongan Kepangkatan</div>
+      <div class="chart-wrap" id="ch_gol_pen"></div>
+    </div>
+  </div>
+  <div class="row c1">
+    <div class="card">
+      <div class="card-hd"><h3>Daftar Nominatif Pendamping</h3><span class="card-badge">72 Orang</span></div>
+      <div class="card-sub">Ketik nama, jabatan, atau asal wilayah untuk mencari</div>
+      <div class="search-wrap"><input class="searchbox" id="srch_pen" type="text" placeholder="Cari nama, jabatan, atau asal wilayah..."></div>
+      <div class="tscroll"><table>
+        <thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Jabatan</th><th>Golongan</th><th>Asal</th></tr></thead>
+        <tbody id="tbl_pen"></tbody>
+      </table></div>
+      <div style="margin-top:8px;font-size:11.5px;color:var(--dim);" id="pen_count"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div><!-- shell -->
+
+<footer>
+  <span>📂 Sumber: Nominatif Pegawai &amp; Pendamping Sentra Efata · Rekap Data ATENSI 2026</span>
+  <span>Dashboard Sentra Efata Kupang — v3.0 · 01 Juni 2026</span>
+</footer>
+
+<script>
+/* ═══ UTILITIES ═══════════════════════════════════════════ */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+let GID=0;
+function uid(){return 'g'+(GID++);}
+
+/* ═══ SVG ENGINE ══════════════════════════════════════════ */
+function svg(w,h,inner,defs=''){
+  const fid='sh'+uid();
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs>${defs}<filter id="${fid}" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#082624" flood-opacity="0.18"/></filter>
+    </defs>${inner.replace(/\bFLTR\b/g,`url(#${fid})`)}
+  </svg>`;
+}
+
+/* Horizontal pill bar chart */
+function hbar(el, items, opts={}){
+  const max=Math.max(...items.map(d=>d.v),1), lw=opts.lw||175, w=680, cw=w-lw-54;
+  const rh=opts.rh||22, gap=opts.gap||9;
+  const h=items.length*(rh+gap)-gap+4;
+  const bars=items.map((d,i)=>{
+    const y=i*(rh+gap), bw=Math.max((d.v/max)*cw, d.v>0?4:0), c=d.c||'#0D4744';
+    return `<text x="${lw-10}" y="${y+rh/2+4}" text-anchor="end" font-size="11.5" fill="#4A5E5A" font-family="Inter,Arial,sans-serif">${esc(d.l)}</text>
+    <rect x="${lw}" y="${y}" width="${cw}" height="${rh}" rx="${rh/2}" fill="#F0ECE2"/>
+    <rect x="${lw}" y="${y}" width="${bw}" height="${rh}" rx="${rh/2}" fill="${c}" filter="FLTR"/>
+    <ellipse cx="${lw+bw*0.32}" cy="${y+rh*0.38}" rx="${bw*0.22}" ry="${rh*0.22}" fill="#fff" opacity="0.25"/>
+    <text x="${lw+bw+8}" y="${y+rh/2+4}" font-size="12" font-weight="700" fill="#1A2724" font-family="'JetBrains Mono',monospace">${d.v}</text>`;
+  }).join('');
+  document.getElementById(el).innerHTML=svg(w,h,bars);
+}
+
+/* Donut chart */
+function donut(el, items, opts={}){
+  const tot=items.reduce((a,b)=>a+b.v,0)||1, sz=opts.sz||220, r=sz/2-20, cx=sz/2, cy=sz/2, circ=2*Math.PI*r;
+  let off=0;
+  const arcs=items.map(d=>{
+    const fr=d.v/tot, dash=Math.max(fr*circ-circ*0.008,0);
+    const a=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.c}" stroke-width="32" stroke-linecap="round" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity="0.15" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    off+=fr*circ; return a;
+  }).join('');
+  const ctr=`<circle cx="${cx}" cy="${cy}" r="${r-20}" fill="#FFFCF5"/>
+  <text x="${cx}" y="${cy-3}" text-anchor="middle" font-size="28" font-weight="700" fill="#0D4744" font-family="'Fraunces',Georgia,serif">${tot}</text>
+  <text x="${cx}" y="${cy+17}" text-anchor="middle" font-size="9" letter-spacing="2" fill="#6B7B77" font-family="Inter,Arial,sans-serif">TOTAL</text>`;
+  document.getElementById(el).innerHTML=svg(sz,sz,arcs+ctr);
+}
+
+/* Vertical bar */
+function vbar(el, items, opts={}){
+  const max=Math.max(...items.map(d=>d.v),1), w=opts.w||620, h=opts.h||200;
+  const n=items.length, bw=Math.min(70,(w-40-20*(n-1))/n), tW=n*bw+20*(n-1), sx=(w-tW)/2, base=h-36;
+  const bars=items.map((d,i)=>{
+    const x=sx+i*(bw+20), bh=(d.v/max)*(base-28), y=base-bh, c=d.c||'#0D4744';
+    return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="9" fill="${c}" filter="FLTR"/>
+    <ellipse cx="${x+bw*0.33}" cy="${y+bh*0.22}" rx="${bw*0.28}" ry="${bh*0.13}" fill="#fff" opacity="0.22"/>
+    <text x="${x+bw/2}" y="${y-9}" text-anchor="middle" font-size="15" font-weight="700" fill="#0D4744" font-family="'Fraunces',Georgia,serif">${d.v}</text>
+    <text x="${x+bw/2}" y="${base+17}" text-anchor="middle" font-size="10.5" fill="#6B7B77" font-family="Inter,Arial,sans-serif">${esc(d.l)}</text>`;
+  }).join('');
+  document.getElementById(el).innerHTML=svg(w,h,bars);
+}
+
+/* Bullet comparison chart */
+function bullet(el, items){
+  const max=Math.max(...items.map(d=>Math.max(d.t,d.r)),1), lw=185, w=700, cw=w-lw-70, rh=30, gap=12;
+  const h=items.length*(rh+gap)-gap+4;
+  const rows=items.map((d,i)=>{
+    const y=i*(rh+gap), tw=(d.t/max)*cw, rw=(d.r/max)*cw, over=d.r>d.t;
+    const c=over?'#B44530':'#C8831E';
+    const pct=Math.round((d.r/d.t)*100);
+    return `<text x="${lw-10}" y="${y+rh/2+4}" text-anchor="end" font-size="11.5" fill="#4A5E5A" font-family="Inter,Arial,sans-serif">${esc(d.l)}</text>
+    <rect x="${lw}" y="${y}" width="${cw}" height="${rh}" rx="${rh/2}" fill="#F0ECE2"/>
+    <rect x="${lw}" y="${y+1}" width="${tw}" height="${rh-2}" rx="${rh/2}" fill="none" stroke="#BDB5A2" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <rect x="${lw}" y="${y+7}" width="${rw}" height="${rh-14}" rx="${(rh-14)/2}" fill="${c}" filter="FLTR"/>
+    <text x="${lw+Math.max(tw,rw)+10}" y="${y+rh/2+4}" font-size="11" font-family="'JetBrains Mono',monospace" fill="#1A2724">${d.r}/${d.t} <tspan fill="${pct>=100?'#B44530':'#4A7C59'}">(${pct}%)</tspan></text>`;
+  }).join('');
+  document.getElementById(el).innerHTML=svg(w,h,rows);
+}
+
+/* Stacked horizontal bar */
+function stacked(el, labels, series){
+  const tots=labels.map((_,i)=>series.reduce((a,s)=>a+(s.d[i]||0),0));
+  const max=Math.max(...tots,1), lw=145, w=700, cw=w-lw-52, rh=22, gap=10;
+  const h=labels.length*(rh+gap)-gap+4;
+  const rows=labels.map((lab,i)=>{
+    const y=i*(rh+gap); let x=lw, segs='';
+    series.forEach(s=>{const val=s.d[i]||0, bw=(val/max)*cw; if(bw>0.2){segs+=`<rect x="${x}" y="${y}" width="${bw}" height="${rh}" fill="${s.c}"/>`;x+=bw;}});
+    return `<text x="${lw-10}" y="${y+rh/2+4}" text-anchor="end" font-size="11" fill="#4A5E5A" font-family="Inter,Arial,sans-serif">${esc(lab)}</text>
+    <rect x="${lw}" y="${y}" width="${cw}" height="${rh}" rx="5" fill="#F0ECE2"/>
+    <g clip-path="none" style="overflow:hidden">${segs}</g>
+    <text x="${x+8}" y="${y+rh/2+4}" font-size="11.5" font-weight="700" font-family="'JetBrains Mono',monospace" fill="#1A2724">${tots[i]}</text>`;
+  }).join('');
+  document.getElementById(el).innerHTML=svg(w,h,rows);
+}
+
+/* ═══ NAVIGATION ═══════════════════════════════════════ */
+document.querySelectorAll('.navbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ═══ DATA ═══════════════════════════════════════════ */
+const D={"klaster": [{"no": 1, "nama": "Rentan/TSKPO", "target": 520, "realisasi": 157, "bnba": 178, "selisih": 21, "ket": "Kurang Data BNBA"}, {"no": 2, "nama": "KP NAPZA", "target": 280, "realisasi": 13, "bnba": 13, "selisih": 0, "ket": ""}, {"no": 3, "nama": "ODHIV", "target": 220, "realisasi": 39, "bnba": 39, "selisih": 0, "ket": ""}, {"no": 4, "nama": "Penyandang Disabilitas", "target": 802, "realisasi": 880, "bnba": 486, "selisih": -394, "ket": "Kurang Data BNBA"}, {"no": 5, "nama": "Lanjut Usia", "target": 710, "realisasi": 1276, "bnba": 325, "selisih": -951, "ket": "Kurang Data BNBA"}, {"no": 6, "nama": "Anak AMPK", "target": 742, "realisasi": 436, "bnba": 376, "selisih": -60, "ket": "Kurang Data BNBA"}, {"no": 7, "nama": "Anak ABH", "target": 50, "realisasi": 0, "bnba": 0, "selisih": 0, "ket": ""}], "jabatanPegawai": {"Operator Layanan Operasional": 43, "Penata Layanan Operasional": 9, "Pengelola Umum Operasional": 8, "Pengadministrasi Perkantoran": 7, "Pekerja Sosial Ahli Muda": 7, "Pekerja Sosial Ahli Pertama": 5, "Penelaah Teknis Kebijakan": 4, "Perawat Terampil": 3, "Penyuluh Sosial Ahli Pertama": 2, "Penata Layanan Operasional (Kesos)": 2}, "statusPegawai": {"PNS": 46, "CASN": 58, "Belum Ada Data": 6}, "jabatanPendamping": {"Penata Layanan Operasional": 44, "Pengelola Layanan Operasional": 14, "Operator Layanan Operasional": 12, "Pendamping Rehabilitasi Sosial": 2}, "golPendamping": {"IX": 43, "VII": 14, "V": 12, "Belum Ada Data": 2}, "asalPendamping": {"Kota Kupang": 21, "Timor Tengah Selatan": 6, "Timor Tengah Utara": 6, "Kabupaten Kupang": 5, "Manggarai Barat": 5, "Belu": 4, "Ngada": 4, "Sikka": 3, "Malaka": 2, "Alor": 2, "Ende": 2, "Manggarai Timur": 2, "Nagekeo": 2, "Sumba Barat Daya": 2, "Flores Timur": 1, "Lembata": 1, "Manggarai": 1, "Sabu Raijua": 1, "Sumba Barat": 1, "Sumba Timur": 1}, "totalByKab": {"Kota Kupang": 98, "Kabupaten Kupang": 84, "Timor Tengah Selatan": 157, "Timor Tengah Utara": 148, "Belu": 95, "Malaka": 35, "Alor": 405, "Flores Timur": 7, "Sikka": 1, "Ende": 0, "Ngada": 4, "Manggarai": 1, "Manggarai Barat": 108, "Manggarai Timur": 87, "Sumba Barat": 103, "Sumba Timur": 1, "Sumba Tengah": 0, "Sumba Barat Daya": 55, "Lembata": 87, "Rote Ndao": 3, "Sabu Raijua": 2, "Nagekeo": 55, "Klungkung (Bali)": 0}, "pivotWilayah": {"Kota Kupang": {"Rentan/TSKPO": 40, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 14, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 43, "Residensial": 1, "Vokasional": 0}, "Kabupaten Kupang": {"Rentan/TSKPO": 19, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 12, "Residensial": 27, "Vokasional": 26}, "Timor Tengah Selatan": {"Rentan/TSKPO": 7, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 20, "Lanjut Usia": 75, "Anak (AMPK/ABH)": 31, "Residensial": 12, "Vokasional": 12}, "Timor Tengah Utara": {"Rentan/TSKPO": 1, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 20, "Lanjut Usia": 45, "Anak (AMPK/ABH)": 73, "Residensial": 9, "Vokasional": 0}, "Belu": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 20, "Lanjut Usia": 40, "Anak (AMPK/ABH)": 32, "Residensial": 1, "Vokasional": 2}, "Malaka": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 12, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 23, "Residensial": 0, "Vokasional": 0}, "Alor": {"Rentan/TSKPO": 88, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 92, "Lanjut Usia": 164, "Anak (AMPK/ABH)": 59, "Residensial": 2, "Vokasional": 0}, "Flores Timur": {"Rentan/TSKPO": 2, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 0, "Residensial": 5, "Vokasional": 0}, "Sikka": {"Rentan/TSKPO": 1, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 0, "Residensial": 0, "Vokasional": 0}, "Ende": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 0, "Residensial": 0, "Vokasional": 0}, "Ngada": {"Rentan/TSKPO": 1, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 1, "Anak (AMPK/ABH)": 0, "Residensial": 1, "Vokasional": 1}, "Manggarai": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 1, "Residensial": 0, "Vokasional": 0}, "Manggarai Barat": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 108, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 0, "Residensial": 0, "Vokasional": 0}, "Manggarai Timur": {"Rentan/TSKPO": 2, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 82, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 0, "Residensial": 3, "Vokasional": 0}, "Sumba Barat": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 103, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 0, "Residensial": 0, "Vokasional": 0}, "Sumba Timur": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 1, "Residensial": 0, "Vokasional": 0}, "Sumba Tengah": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 0, "Residensial": 0, "Vokasional": 0}, "Sumba Barat Daya": {"Rentan/TSKPO": 13, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 27, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 1, "Residensial": 14, "Vokasional": 0}, "Lembata": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 41, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 46, "Residensial": 0, "Vokasional": 0}, "Rote Ndao": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 0, "Residensial": 2, "Vokasional": 1}, "Sabu Raijua": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 0, "Residensial": 1, "Vokasional": 1}, "Nagekeo": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 55, "Residensial": 0, "Vokasional": 0}, "Klungkung (Bali)": {"Rentan/TSKPO": 0, "KP NAPZA/ODHIV": 0, "Penyandang Disabilitas": 0, "Lanjut Usia": 0, "Anak (AMPK/ABH)": 0, "Residensial": 0, "Vokasional": 0}}, "klasterOrder": ["Rentan/TSKPO", "KP NAPZA/ODHIV", "Penyandang Disabilitas", "Lanjut Usia", "Anak (AMPK/ABH)", "Residensial", "Vokasional"], "luarWilayah": {"Tulungagung (Jatim)": 5, "Toraja Utara (Sulsel)": 3, "Jakarta Utara": 2, "Sidoarjo (Jatim)": 1}, "pegawaiData": [[1, "Tota Oceanna Zonneveld", "197007021993032006", "Kepala Sentra", "Pembina Tk.I/IVb", "PNS"], [2, "Lenny Ramba", "197806112009122001", "Kepala Subbagian Tata Usaha", "Penata Tk.I/IIId", "PNS"], [3, "Alexander Zacheos Lona", "198404292009111001", "Pengolah Data dan Informasi (bidang Aset dan BMN)", "Penata Muda/IIIa", "PNS"], [4, "Rosalina A. Utan", "196811142009112001", "Operator Layanan Operasional", "Juru Tk.I/Id", "PNS"], [5, "Emilia Tri Setyawati", "196810052012122002", "Pengadministrasi Perkantoran", "Pengatur/IId", "PNS"], [6, "Anthonia Tupu", "198206262009112001", "Pengadministrasi Perkantoran", "Pengatur/IId", "PNS"], [7, "Herman Dopen", "196909172007011002", "Operator Layanan Operasional", "Pengatur Muda/IIa", "PNS"], [8, "Justhina Duly Saly", "198205032009112001", "Operator Layanan Operasional", "Juru Tk.I/Id", "PNS"], [9, "Rahmat Hidayat Ismail", "198409262008011001", "Penyuluh Sosial Ahli Pertama", "Penata/IIIc", "PNS"], [10, "Yoh Kenedy Bere", "197806042005021001", "Penelaah Teknis Kebijakan (bidang Keuangan, Perencanaan, Penganggaran dan Pengawasan)", "Pembina/IVa", "PNS"], [11, "Nensy Pasestor", "197911082005022002", "Penelaah Teknis Kebijakan (bidang Keuangan, Perencanaan, Penganggaran dan Pengawasan)", "Penata Tk.I/IIId", "PNS"], [12, "Samuel Bulu", "196804241992121001", "Penata Layanan Operasional (bidang kesejahteraan sosial)", "Penata Tk.I/IIId", "PNS"], [13, "Pramufita Hernawati", "198403192008012004", "Penelaah Teknis Kebijakan (bidbidang Keuangan, Perencanaan, Penganggaran dan Pengawasan)", "Penata Tk.I/IIId", "PNS"], [14, "Harry Williams Lico", "198606122009111001", "Penelaah Teknis Kebijakan (bidang Keuangan, Perencanaan, Penganggaran dan Pengawasan)", "Penata Muda Tk.I/IIIb", "PNS"], [15, "Yosua Libing", "197212171991021001", "Penata Layanan Operasional (bidang kesejahteraan sosial)", "Penata Tk.I/IIId", "PNS"], [16, "Nur Shabrina Umar", "198812022010122003", "Analis SDM Aparatur Ahli Muda", "Penata Tk.I/IIId", "PNS"], [17, "Aprianus Arnolus A Puling", "196904281994011001", "Penelaah Teknis Kebijakan (bidang Keuangan, Perencanaan, Penganggaran dan Pengawasan)", "Penata Tk.I/IIId", "PNS"], [18, "Maiza", "197307032005022001", "Pekerja Sosial Ahli Pertama", "Pembina/IVa", "PNS"], [19, "Lod Neonbota", "198208012009111001", "Operator Layanan Operasional", "Juru Tk.I/Id", "PNS"], [20, "Elias Aldrin Habel", "197607042009121001", "Penelaah Teknis Kebijakan (bidang Aset dan BMN)", "Penata Muda Tk.I/IIIb", "PNS"], [21, "Marthen Johanis Lopuh", "197206102007011002", "Operator Layanan Operasional", "Pengatur Muda/IIa", "PNS"], [22, "Jesmina Elisabeth Huna Kore", "196901271994012001", "Pekerja Sosial Ahli Muda", "Penata Tk.I/IIId", "PNS"], [23, "Sem Kase", "196809121994011001", "Penyuluh Sosial Ahli Muda", "Penata Tk.I/IIId", "PNS"], [24, "Elias Wisok Mangu", "196804121994011001", "Arsiparis Ahli Muda", "Penata Tk.I/IIId", "PNS"], [25, "Vera Lydia Wieligmans", "196903011994012001", "Pekerja Sosial Pelaksana Lanjutan/ Mahir", "Penata Muda Tk.I/IIIb", "PNS"], [26, "Arfian Guswindra", "199804252019021001", "Pekerja Sosial Pemula", "Pengatur Muda Tk.I/IIb", "PNS"], [27, "Josef Nahak", "196902052006041005", "Operator Layanan Operasional", "Penata Muda/IIIa", "PNS"], [28, "Patrick Alexander Nau", "199104222018021001", "Pekerja Sosial Ahli Pertama", "Penata Muda Tk.I/IIIb", "PNS"], [29, "Stephanus Mau", "196911181992121001", "Pekerja Sosial Ahli Muda", "Penata Tk.I/IIId", "PNS"], [30, "Andreas Banggo", "197005181999031002", "Pekerja Sosial Ahli Muda", "Penata Tk.I/IIId", "PNS"], [31, "Supardi", "198511052020121002", "Terapis Wicara Terampil", "Pengatur Tk.I/IId", "PNS"], [32, "Reza Perdana Kusuma", "199603202020121005", "Pengolah Data dan Informasi (bidang Pengolahan Data)", "Penata Muda/IIIa", "PNS"], [33, "Rini Yulians Aufengo", "199206262020122011", "Pranata Komputer Terampil", "Pengatur Tk.I/IId", "PNS"], [34, "Muhammad Saibudin", "197101312000031004", "Perencana Ahli Madya", "Pembina/IVa", "PNS"], [35, "Martje Erna Selfiana RY.", "196909141992122001", "Pekerja Sosial Pelaksana", "Penata Muda Tk.I/IIIb", "PNS"], [36, "Iskandar Asarya Fallo", "197302142007011002", "Operator Layanan Operasional", "Pengatur/IIc", "PNS"], [37, "Anang Suriansjah", "197003172000031005", "Pekerja Sosial Ahli Muda", "Pembina/IVa", "PNS"], [38, "Lourenco Marques", "196807191995101001", "Pekerja Sosial Pelaksana Lanjutan/ Mahir", "Penata Muda/IIIa", "PNS"], [39, "Lukas Pattipeilohy", "197601312009121001", "Pekerja Sosial Ahli Muda", "Penata Tk,I/IIId", "PNS"], [40, "Yan Piter Atto", "197204272007101001", "Operator Layanan Operasional", "Pengatur/IIc", "PNS"], [41, "Emy Magdalena", "197512112008012011", "Pekerja Sosial Ahli Muda", "Penata Tk.I/IIId", "PNS"], [42, "Fernandes Hatti", "197208282007011003", "Operator Layanan Operasional", "Pengatur Muda/IIa", "PNS"], [43, "Maksen Babnesi", "197705172007011001", "Pekerja Sosial Pelaksana", "Pengatur/IIc", "PNS"], [44, "Alexander Julianus Maukoni", "196807231992121001", "Pekerja Sosial Ahli Muda", "Penata Tk.I/IIId", "PNS"], [45, "Dona Olga M. I. R. DC", "199501202025062014", "Perawat Terampil", "Pengatur/IIc", "PNS"], [46, "Sofia Poyk", "199507192025062005", "Perawat Terampil", "Pengatur/IIc", "PNS"], [47, "Nurhadi Suwandi", "199609092023211013", "Instruktur Ahli Pertama", "IX", "CASN"], [48, "Nur Muhammad", "199110142023211021", "Penyuluh Sosial Ahli Pertama", "IX", "CASN"], [49, "Ade Syahrul Hidayah", "199501122023211010", "Pekerja Sosial Ahli Pertama", "IX", "CASN"], [50, "Wisnu Dwi Putra", "199412072023211012", "Pekerja Sosial Ahli Pertama", "IX", "CASN"], [51, "Muhammad Rijal Al-Ghazali", "199606112023211012", "Pekerja Sosial Ahli Pertama", "IX", "CASN"], [52, "Kartini", "199610112024212061", "Instruktur Ahli Pertama", "IX", "CASN"], [53, "Sisilia Imelda Teda", "198801152025212043", "Perawat Terampil", "VII", "CASN"], [54, "Juliu Gonzales", "198507022025211058", "Pengelola Umum Operasional", "I", "CASN"], [55, "Agustinus Tanesib", "198302082025211041", "Pengelola Umum Operasional", "I", "CASN"], [56, "Rosalina Amung", "198109052025212026", "Pengelola Umum Operasional", "I", "CASN"], [57, "Martha Lopu Wolo", "197502142025212012", "Pengelola Umum Operasional", "I", "CASN"], [58, "Jaime Belo", "199106092025211061", "Pengelola Umum Operasional", "III", "CASN"], [59, "Bonifasius Neonbota", "198501072025211046", "Pengelola Umum Operasional", "III", "CASN"], [60, "Antonius Ikreni Matkase", "198407232025211065", "Pengelola Umum Operasional", "III", "CASN"], [61, "Markus Pelan Lamak", "197407062025211035", "Pengelola Umum Operasional", "III", "CASN"], [62, "Idhin Fahruddin", "199803252025211022", "Penata Layanan Operasional", "IX", "CASN"], [63, "Mariana Novita Lakmau", "199711092025212047", "Penata Layanan Operasional", "IX", "CASN"], [64, "Maria Getruida Constantia", "199710082025212033", "Penata Layanan Operasional", "IX", "CASN"], [65, "Maria Nuning Santry Windriyati Kause", "199308022025212070", "Penata Layanan Operasional", "IX", "CASN"], [66, "Elisabet Juhin", "198709062025212045", "Penata Layanan Operasional", "IX", "CASN"], [67, "Risyanto", "198205242025211026", "Penata Layanan Operasional", "IX", "CASN"], [68, "Ferdinand Meak Puu Bob", "197801112025211019", "Penata Layanan Operasional", "IX", "CASN"], [69, "Maria Magdalena Haninuna", "199507142025212057", "Operator Layanan Operasional", "V", "CASN"], [70, "Francisco Phonty Leonardo", "199308122025211061", "Operator Layanan Operasional", "V", "CASN"], [71, "Jenita Kornelia Tahu", "199301092025212053", "Operator Layanan Operasional", "V", "CASN"], [72, "Agueda De Jesus Soares", "199009192025212071", "Operator Layanan Operasional", "V", "CASN"], [73, "Maksimus Haki", "199009092025211093", "Operator Layanan Operasional", "V", "CASN"], [74, "Vieky Donal Kaseh", "199005152025211084", "Operator Layanan Operasional", "V", "CASN"], [75, "Melianus Neolaka", "199003112025211051", "Operator Layanan Operasional", "V", "CASN"], [76, "Meridian Serafim Nobrihas", "198909092025212101", "Operator Layanan Operasional", "V", "CASN"], [77, "Maria Yorita Usfinit", "198907292025212063", "Operator Layanan Operasional", "V", "CASN"], [78, "Yoared Wempi Riwu", "198901032025211046", "Operator Layanan Operasional", "V", "CASN"], [79, "Dorkas Nepa Bano", "198807112025212059", "Operator Layanan Operasional", "V", "CASN"], [80, "Aryanto Tse", "198804162025211060", "Operator Layanan Operasional", "V", "CASN"], [81, "Nikolaus Laot Luli", "198803072025211055", "Operator Layanan Operasional", "V", "CASN"], [82, "Yohanes Bora Tanggu", "198404032025211075", "Operator Layanan Operasional", "V", "CASN"], [83, "Yohanes Wale Soa", "198404032025211072", "Operator Layanan Operasional", "V", "CASN"], [84, "Hendrikus Impat", "198301022025211049", "Operator Layanan Operasional", "V", "CASN"], [85, "Martha Lorenci Lewotapo", "198210172025212031", "Operator Layanan Operasional", "V", "CASN"], [86, "Jidtron Marthen Tuka", "198202062025211043", "Operator Layanan Operasional", "V", "CASN"], [87, "Oktofiani Lami", "198110282025212045", "Operator Layanan Operasional", "V", "CASN"], [88, "Antonia Maria Bengang", "197911012025212023", "Operator Layanan Operasional", "V", "CASN"], [89, "Benyamin Lian", "197904142025211044", "Operator Layanan Operasional", "V", "CASN"], [90, "Ermelinda Jando", "197707082025212019", "Operator Layanan Operasional", "V", "CASN"], [91, "Avianto Atti Pattipeilohy", "197303162025212019", "Operator Layanan Operasional", "V", "CASN"], [92, "Ajub Daniel Karmau", "197103192025211010", "Operator Layanan Operasional", "V", "CASN"], [93, "Setyo Nur Rahman", "200010172025211007", "Pengadministrasi Perkantoran", "V", "CASN"], [94, "Sonia Anggraini", "199904172025212028", "Pengadministrasi Perkantoran", "V", "CASN"], [95, "Eduardus Kelen", "198310132025211025", "Pengadministrasi Perkantoran", "V", "CASN"], [96, "Fazri Ramadhan Salam", "197011212025211010", "Pengadministrasi Perkantoran", "V", "CASN"], [97, "Henri Aftonci Aufengo", "196907122025212010", "Pengadministrasi Perkantoran", "V", "CASN"], [98, "Robertus Adiatman", "-", "Pengelola Layanan Operasional", "-", "Belum Ada Data"], [99, "Felisarda Dj Nones", "-", "Operator Layanan Operasional", "-", "Belum Ada Data"], [100, "Yonas Selan", "-", "Operator Layanan Operasional", "-", "Belum Ada Data"], [101, "Armando Hana", "-", "Operator Layanan Operasional", "-", "Belum Ada Data"], [102, "Arnoldus Klaudius Maneo", "-", "Operator Layanan Operasional", "-", "Belum Ada Data"], [103, "Charly Christianto Nunuhitu", "-", "Operator Layanan Operasional", "-", "Belum Ada Data"], [104, "Rempi Tualaka", "200105052025211011", "Operator Layanan Operasional", "V", "CASN"], [105, "Theresia Indah", "200004262025212026", "Operator Layanan Operasional", "V", "CASN"], [106, "Rinold Jafray Atonis", "200207212025211005", "Operator Layanan Operasional", "V", "CASN"], [107, "Apriani Tenga Amah", "198904242025212075", "Operator Layanan Operasional", "V", "CASN"], [108, "Arianto Snae", "199304212025211052", "Penata Layanan Operasional", "IX", "CASN"], [109, "Ermilinda Ari", "198802072025212049", "Operator Layanan Operasional", "V", "CASN"], [110, "Yohanes Adhy Lalu", "199010252025211044", "Penata Layanan Operasional", "IX", "CASN"]], "pendampingData": [[1, "Nurani Endang Koy", "198610152025212052", "Penata Layanan Operasional", "IX", "Belu"], [2, "Merlinda Fince Soares Belo", "199109072025212056", "Penata Layanan Operasional", "IX", "Belu"], [3, "Stefanus Kabosu", "198404072025211067", "Penata Layanan Operasional", "IX", "Belu"], [4, "Petrus Kanisius Mali", "198607062025211059", "Penata Layanan Operasional", "IX", "Belu"], [5, "Yohanes Adhy Lalu", "199010252025211044", "Penata Layanan Operasional", "IX", "Kabupaten Kupang"], [6, "Yumles Kaferius Saepitu", "198607302025211054", "Pengelola Layanan Operasional", "VII", "Kabupaten Kupang"], [7, "Ewiyanti M Obehetan", "198807012025212079", "Penata Layanan Operasional", "IX", "Kabupaten Kupang"], [8, "Novi Yanti Tamonob", "198811192025212056", "Penata Layanan Operasional", "IX", "Kabupaten Kupang"], [9, "Anthoneta Taimenas", "198719082025212046", "Penata Layanan Operasional", "IX", "Kabupaten Kupang"], [10, "Yunita Jublina Sollo", "198606242025212025", "Pengelola Layanan Operasional", "VII", "Kota Kupang"], [11, "Patrisius Iwan Ro", "198405262025211037", "Pengelola Layanan Operasional", "VII", "Kota Kupang"], [12, "Erna Marsalina Mboeik", "198310022025212030", "Penata Layanan Operasional", "IX", "Kota Kupang"], [13, "Omri Edison Sakbana", "198310112025211048", "Penata Layanan Operasional", "IX", "Kota Kupang"], [14, "Philomena Wego", "197811252025212020", "Operator Layanan Operasional", "V", "Kota Kupang"], [15, "Aseanti Festin Preselia Sine", "198708082025212071", "Operator Layanan Operasional", "V", "Kota Kupang"], [16, "Anderias Nikodemus Eky", "198608122025211074", "Pengelola Layanan Operasional", "VII", "Kota Kupang"], [17, "Yuliana Seran", "198004182025212028", "Penata Layanan Operasional", "IX", "Kota Kupang"], [18, "Jeni Marlince Banoet", "198901202025212036", "Penata Layanan Operasional", "IX", "Kota Kupang"], [19, "Sherly Y. M Naben", "198207292025212031", "Pengelola Layanan Operasional", "VII", "Kota Kupang"], [20, "Fridolin Luruk", "199003062025212042", "Penata Layanan Operasional", "IX", "Kota Kupang"], [21, "Filda Krisnawati Obehetan", "198310182025212029", "Penata Layanan Operasional", "IX", "Kota Kupang"], [22, "Menahem Belistolen", "198003082025211047", "Operator Layanan Operasional", "V", "Kota Kupang"], [23, "Martina Letmay", "198307102025212035", "Penata Layanan Operadional", "IX", "Kota Kupang"], [24, "Isak Maiden", "198209102025211060", "-", "-", "Kota Kupang"], [25, "Wahyudi A. Putra Mahmud", "199410082025211058", "Penata Layanan Operasional", "IX", "Kota Kupang"], [26, "Diana Abdulah Fattah", "199404052025212062", "Penata Layanan Operasional", "IX", "Kota Kupang"], [27, "Albertina Da Costa Oliveira", "198209132025212027", "Operator Layanan Operasional", "V", "Kota Kupang"], [28, "Severianus Lawe", "198507032025211054", "Penata Layanan Operasional", "IX", "Kota Kupang"], [29, "Fransiska D.Hurek Making", "198804022025212047", "Pengelola Layanan Operasional", "VII", "Kota Kupang"], [30, "Jansen Liberto Seran", "198201052025211048", "Pengelola Layanan Operasional", "VII", "Malaka"], [31, "Charles Abimelek Tuanane", "198304232025211032", "Penata Layanan Operasional", "IX", "Timor Tengah Selatan"], [32, "Adi Folkes Nubrihas", "199104182025211062", "Pengelola Layanan Operasional", "VII", "Timor Tengah Selatan"], [33, "Kurniawati M Leob", "197902152025212027", "Penata Layanan Operasional", "IX", "Timor Tengah Selatan"], [34, "Yermia Nenometa", "198506102025211071", "Pengelola Layanan Operasional", "VII", "Timor Tengah Selatan"], [35, "Pilemon Salmun Liufeto", "198502162025211053", "Operator Layanan Oprasional", "V", "Timor Tengah Selatan"], [36, "Albertus Babis", "199503102025211047", "Penata Layanan Operasional", "IX", "Timor Tengah Selatan"], [37, "Benediktus Oni Lake", "198705122025211093", "Penata Layanan Operasional", "IX", "Timor Tengah Utara"], [38, "Emildus Salem, Sh", "196808202025211012", "Penata Layanan Operasional", "IX", "Timor Tengah Utara"], [39, "Onesimus Daos", "197510282025211023", "Operator Layanan Operasional", "V", "Timor Tengah Utara"], [40, "Donatus Feka", "199207192025211058", "Penata Layanan Operasional", "IX", "Timor Tengah Utara"], [41, "Yovita Ina Ngongo Lete Boro", "199502142025212045", "Penata Layanan Operasional", "IX", "Timor Tengah Utara"], [42, "Ariston Wawo", "198306102025211052", "Penata Layanan Operasional", "IX", "Timor Tengah Utara"], [43, "Putri Karmila", "199511172025212047", "Penata Layanan Operasional", "IX", "Alor"], [44, "Mara Yirmiyati", "198110172025212030", "Penata Layanan Operasional", "IX", "Alor"], [45, "Alfonsus Rodriques Gebo", "198103082025211046", "Penata Layanan Operasional", "IX", "Ende"], [46, "Aloysius Yakobus Baso", "197604192025211018", "Operator Layanan Operasional", "V", "Ende"], [47, "Sulaiman Mamang Pattiradja", "198302222025211041", "Penata Layanan Operasional", "IX", "Flores Timur"], [48, "Anita Siftriani", "198509202025212042", "Penata Layanan Operasional", "IX", "Lembata"], [49, "Sifra Anoketi Namah", "198509092025212042", "Penata Layanan Operasional", "IX", "Manggarai"], [50, "Bruno Akri Oktavialan Sius", "199410112025211060", "Penata Layanan Operasional", "IX", "Manggarai Barat"], [51, "Paskalis Icen A. Goa", "199304122025211056", "Penata Layanan Operasional", "IX", "Manggarai Barat"], [52, "Albertus Aman,Se", "197605022025211046", "Penata Layanan Operasional", "IX", "Manggarai Barat"], [53, "Vitalis Andi Adi", "197311212025211019", "Pengelola Layanan Operasional", "VII", "Manggarai Barat"], [54, "Vinsensia Mangur", "199406282025212052", "Penata Layanan Operasional", "IX", "Manggarai Barat"], [55, "Muhalan Bhisa", "199306262025211072", "Operator Layanan Operasional", "V", "Manggarai Timur"], [56, "Veronika Yusmindok", "197403152025212017", "Operator Layanan Oprasional", "V", "Manggarai Timur"], [57, "Maria Secondina Bela Owa", "199006282025212048", "Penata Layanan Operasional", "IX", "Nagekeo"], [58, "Fransiskus X Lowa", "198409142025211048", "Penata Layanan Operasional", "IX", "Nagekeo"], [59, "Maria Goreti Pio", "198807062025212067", "Penata Layanan Operasional", "IX", "Ngada"], [60, "Gregorius Djeke Dagi", "197905252025211047", "Operator Layanan Operasional", "V", "Ngada"], [61, "Bonifasius Dado", "197406232025211016", "Operator Layanan Operasional", "V", "Ngada"], [62, "Maria Magdalena Bhoki", "-", "Pendamping Rehabilitasi Sosial", "-", "Ngada"], [63, "Suzandi Fay", "199601212025212057", "Pengelola Layanan Operasional", "VII", "Sabu Raijua"], [64, "Markus Laku Mitan", "198903072025211053", "Pengelola Layanan Operasional", "VII", "Sumba Barat"], [65, "Mikel Presty Carlo Moata", "198505182025211056", "Pengelola Layanan Operasional", "VII", "Sumba Timur"], [66, "Fredirikus Bulu Ladi", "199403032025211077", "Penata Layanan Operasional", "IX", "Sumba Barat Daya"], [67, "Germanus Yustus Demon Making, S.Sos", "199105282025211054", "Penata Layanan Operasional", "IX", "Sumba Barat Daya"], [68, "Yulius Wete", "198307092025211060", "Pengelola Layanan Operasional", "VII", "Sikka"], [69, "Nurma Ali", "198309172025212036", "Penata Layanan Operasional", "IX", "Sikka"], [70, "Domitila Iluminata Rodriquez", "198805122025212088", "Penata Layanan Operasional", "IX", "Sikka"], [71, "Ragu Naden", "197602052025211022", "Operator Layanan Operasional", "V", "Kota Kupang"], [72, "Asterinus Seran", "-", "Pendamping Rehabilitasi Sosial", "-", "Malaka"]]};
+
+const PAL=['#0D4744','#C8831E','#B44530','#4A7C59','#5C3D7A','#1565A8','#7A5C30'];
+
+/* ═══ RENDER: ATENSI ═══ */
+(()=>{
+  let tH='', totT=0,totR=0,totB=0;
+  D.klaster.forEach(k=>{
+    totT+=k.target;totR+=k.realisasi;totB+=k.bnba;
+    const pct=Math.round((k.realisasi/k.target)*100),over=pct>100;
+    tH+=`<tr><td class="mono">${k.no}</td><td>${esc(k.nama)}</td>
+      <td class="mono">${k.target.toLocaleString('id')}</td>
+      <td class="mono">${k.realisasi.toLocaleString('id')}</td>
+      <td><div class="bar-row"><div class="bar-bg"><div class="bar-fg" style="width:${Math.min(pct,100)}%;background:${over?'#B44530':'#C8831E'}"></div></div><span class="mono" style="font-size:11px;min-width:40px;">${pct}%</span></div></td>
+      <td class="mono">${k.bnba}</td>
+      <td class="mono" style="color:${k.selisih<0?'#B44530':'#4A7C59'}">${k.selisih}</td>
+      <td>${k.ket?`<span class="tag warn">${esc(k.ket)}</span>`:`<span class="tag ok">Lengkap</span>`}</td></tr>`;
+  });
+  tH+=`<tr style="font-weight:700;background:#F4EFE4;"><td></td><td>JUMLAH</td><td class="mono">${totT.toLocaleString('id')}</td><td class="mono">${totR.toLocaleString('id')}</td><td></td><td class="mono">${totB.toLocaleString('id')}</td><td></td><td></td></tr>`;
+  document.getElementById('tbl_klaster').innerHTML=tH;
+  bullet('ch_bullet', D.klaster.map(k=>({l:k.nama, t:k.target, r:k.realisasi})));
+  donut('ch_bnba',[{l:'Sudah BNBA',v:totB,c:'#4A7C59'},{l:'Belum BNBA',v:Math.max(totR-totB,0),c:'#F5A623'}],{sz:200});
+  document.getElementById('leg_bnba').innerHTML=`<div class="li"><span class="ld" style="background:#4A7C59"></span>Sudah BNBA — ${totB}</div><div class="li"><span class="ld" style="background:#F5A623"></span>Belum BNBA — ${Math.max(totR-totB,0)}</div>`;
+})();
+
+/* ═══ RENDER: PEGAWAI ═══ */
+(()=>{
+  const jab=Object.entries(D.jabatanPegawai);
+  hbar('ch_jab_peg',jab.map(([l,v],i)=>({l,v,c:i===0?'#0D4744':'#1A6B67'})),{rh:22,gap:8});
+  donut('ch_status_peg',[{l:'PNS',v:D.statusPegawai.PNS,c:'#0D4744'},{l:'CASN',v:D.statusPegawai.CASN,c:'#C8831E'},{l:'Belum',v:D.statusPegawai['Belum Ada Data'],c:'#DDD5C0'}],{sz:200});
+  document.getElementById('leg_status_peg').innerHTML=[['PNS',D.statusPegawai.PNS,'#0D4744'],['CASN',D.statusPegawai.CASN,'#C8831E'],['Belum Lengkap',D.statusPegawai['Belum Ada Data'],'#DDD5C0']].map(([l,v,c])=>`<div class="li"><span class="ld" style="background:${c}"></span>${l} — ${v}</div>`).join('');
+  const renderPeg=(f='')=>{
+    const rows=D.pegawaiData.filter(r=>!f||r.join(' ').toLowerCase().includes(f.toLowerCase()));
+    document.getElementById('peg_count').textContent=`Menampilkan ${rows.length} dari ${D.pegawaiData.length} pegawai`;
+    document.getElementById('tbl_peg').innerHTML=rows.map(r=>{
+      const s=r[5],tag=s==='PNS'?'pns':s==='CASN'?'casn':'nd';
+      return `<tr><td class="mono">${r[0]}</td><td><strong>${esc(r[1])}</strong></td><td class="mono">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td><span class="tag ${tag}">${esc(s)}</span></td></tr>`;
+    }).join('')||`<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--dim);">Tidak ditemukan</td></tr>`;
+  };
+  renderPeg();
+  document.getElementById('srch_peg').addEventListener('input',e=>renderPeg(e.target.value));
+})();
+
+/* ═══ RENDER: PENDAMPING ═══ */
+(()=>{
+  hbar('ch_asal_pen',Object.entries(D.asalPendamping).sort((a,b)=>b[1]-a[1]).map(([l,v])=>({l,v,c:'#B44530'})),{rh:18,gap:7});
+  const jab=Object.entries(D.jabatanPendamping);
+  donut('ch_jab_pen',jab.map(([l,v],i)=>({l,v,c:PAL[i]})),{sz:190});
+  document.getElementById('leg_jab_pen').innerHTML=jab.map(([l,v],i)=>`<div class="li"><span class="ld" style="background:${PAL[i]}"></span>${l} — ${v}</div>`).join('');
+  vbar('ch_gol_pen',Object.entries(D.golPendamping).map(([l,v],i)=>({l,v,c:['#0D4744','#C8831E','#4A7C59','#DDD5C0'][i]})),{h:180});
+  const renderPen=(f='')=>{
+    const rows=D.pendampingData.filter(r=>!f||r.join(' ').toLowerCase().includes(f.toLowerCase()));
+    document.getElementById('pen_count').textContent=`Menampilkan ${rows.length} dari ${D.pendampingData.length} pendamping`;
+    document.getElementById('tbl_pen').innerHTML=rows.map(r=>`<tr><td class="mono">${r[0]}</td><td><strong>${esc(r[1])}</strong></td><td class="mono">${esc(r[2])}</td><td>${esc(r[3])}</td><td class="mono">${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join('')||`<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--dim);">Tidak ditemukan</td></tr>`;
+  };
+  renderPen();
+  document.getElementById('srch_pen').addEventListener('input',e=>renderPen(e.target.value));
+})();
+
+/* ═══ RENDER: WILAYAH ═══ */
+(()=>{
+  const grand=Object.values(D.totalByKab).reduce((a,b)=>a+b,0);
+  const cov=Object.values(D.totalByKab).filter(v=>v>0).length;
+  document.getElementById('kpi_total').textContent=grand.toLocaleString('id');
+  document.getElementById('kpi_cakupan').textContent=cov+' / 23';
+  document.getElementById('kpi_luar').textContent=Object.values(D.luarWilayah).reduce((a,b)=>a+b,0);
+  const sorted=Object.entries(D.totalByKab).sort((a,b)=>b[1]-a[1]);
+  function wc(v){if(v===0)return'#D8CFB8';if(v>=150)return'#B44530';if(v>=51)return'#1A6B67';return'#F5A623';}
+  hbar('ch_wilayah',sorted.map(([l,v])=>({l,v,c:wc(v)})),{rh:19,gap:7});
+  const top8=sorted.slice(0,8).map(d=>d[0]);
+  stacked('ch_stack',top8,D.klasterOrder.map((kl,i)=>({c:PAL[i],d:top8.map(w=>(D.pivotWilayah[w]&&D.pivotWilayah[w][kl])||0)})));
+  document.getElementById('leg_stack').innerHTML=D.klasterOrder.map((k,i)=>`<div class="li"><span class="ld" style="background:${PAL[i]}"></span>${k}</div>`).join('');
+  const tblW=document.getElementById('tbl_wilayah');
+  sorted.forEach(([nm,jml],idx)=>{
+    const pct=grand>0?((jml/grand)*100).toFixed(1):0;
+    tblW.innerHTML+=`<tr><td class="mono">${idx+1}</td><td>${esc(nm)}${jml===0?' <span class="tag warn">Belum Ada Data</span>':''}</td><td class="mono"><strong>${jml.toLocaleString('id')}</strong></td>
+    <td><div class="bar-row"><div class="bar-bg"><div class="bar-fg" style="width:${Math.min(pct*2.5,100)}%;background:${wc(jml)}"></div></div><span class="mono" style="font-size:11px;">${pct}%</span></div></td></tr>`;
+  });
+  tblW.innerHTML+=`<tr style="background:#F4EFE4;font-weight:700;"><td></td><td>JUMLAH (23 Wilayah Cakupan)</td><td class="mono">${grand.toLocaleString('id')}</td><td></td></tr>`;
+})();
+
+/* ═══ PETA INTERAKTIF ═══ */
+const COORDS=[
+  {key:'Sumba Barat Daya',x:80,y:332},{key:'Sumba Barat',x:130,y:318},{key:'Sumba Tengah',x:178,y:326},{key:'Sumba Timur',x:228,y:312},
+  {key:'Sabu Raijua',x:368,y:398},{key:'Rote Ndao',x:428,y:408},
+  {key:'Kota Kupang',x:468,y:345},{key:'Kabupaten Kupang',x:494,y:362},{key:'Timor Tengah Selatan',x:534,y:368},
+  {key:'Timor Tengah Utara',x:560,y:336},{key:'Belu',x:602,y:322},{key:'Malaka',x:585,y:360},
+  {key:'Manggarai Barat',x:262,y:208},{key:'Manggarai',x:294,y:196},{key:'Manggarai Timur',x:324,y:190},
+  {key:'Ngada',x:352,y:184},{key:'Nagekeo',x:378,y:190},{key:'Ende',x:406,y:196},
+  {key:'Sikka',x:436,y:188},{key:'Flores Timur',x:466,y:182},{key:'Lembata',x:502,y:175},{key:'Alor',x:558,y:148},
+  {key:'Klungkung (Bali)',x:46,y:410,bali:true},
+];
+const ISLANDS=[
+  "M46,300 C70,282 130,278 185,283 C225,287 268,296 270,318 C272,340 235,355 185,358 C140,361 90,360 62,348 C40,338 30,316 46,300 Z",
+  "M338,378 C352,368 378,370 386,384 C392,396 378,408 360,407 C344,406 330,392 338,378 Z",
+  "M398,388 C416,376 448,380 456,398 C462,412 444,424 420,422 C400,420 386,400 398,388 Z",
+  "M452,288 C490,268 560,264 612,280 C648,292 658,318 645,345 C632,372 596,388 555,386 C518,384 480,372 460,348 C446,330 444,305 452,288 Z",
+  "M232,228 C248,196 296,178 344,182 C374,184 392,176 414,176 C440,176 468,182 492,178 C506,176 516,182 514,192 C510,206 486,210 460,206 C434,202 406,212 378,214 C348,216 322,228 296,238 C272,247 222,250 232,228 Z",
+  "M484,160 C496,150 514,152 519,164 C523,175 511,186 496,184 C484,182 477,170 484,160 Z",
+  "M528,118 C546,104 578,108 588,126 C597,142 580,160 558,158 C540,156 516,134 528,118 Z",
+  "M22,392 C34,382 52,384 58,396 C63,407 50,418 34,417 C20,416 12,402 22,392 Z",
+];
+const MAP_W=700,MAP_H=450;
+
+function buildMap(containerId, dataObj, opts={}){
+  const max=Math.max(...Object.values(dataObj),1);
+  const fid='msh'+GID++;
+  function radius(v){if(v<=0)return 8;const mn=11,mx=opts.maxR||33;return mn+(mx-mn)*Math.sqrt(v/max);}
+  function fc(v){
+    if(v===0)return'#9BBCB8';
+    const steps=opts.steps||[{min:1,c:'#F5A623'},{min:51,c:'#1A6B67'},{min:150,c:'#B44530'}];
+    let col=steps[0].c; steps.forEach(s=>{if(v>=s.min)col=s.c;}); return col;
+  }
+  const islands=ISLANDS.map((d,i)=>`<path d="${d}" fill="#EFE6CC" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" opacity="${i===7?0.8:1}" stroke-dasharray="${i===7?'4,3':'none'}"/>`).join('');
+  const nodes=COORDS.map(c=>{
+    const v=dataObj[c.key]||0, r=radius(v), col=fc(v);
+    return `<g class="map-node" data-key="${esc(c.key)}" data-v="${v}" transform="translate(${c.x},${c.y})">
+      <circle r="${r+5}" fill="${col}" opacity="0.2"/>
+      <circle class="main-circle" r="${r}" fill="${col}" stroke="#FFFCF5" stroke-width="2.4" filter="url(#${fid})" stroke-dasharray="${c.bali?'4,3':'none'}"/>
+      <ellipse cx="${-r*.3}" cy="${-r*.35}" rx="${r*.4}" ry="${r*.22}" fill="#fff" opacity="0.3"/>
+      ${v>0?`<text y="3.5" text-anchor="middle" font-size="${Math.min(10.5,r*.46)}" font-weight="700" fill="#fff" font-family="'JetBrains Mono',monospace">${v}</text>`:''}
+    </g>`;
+  }).join('');
+  const svgStr=`<svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs><filter id="${fid}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+    <rect width="${MAP_W}" height="${MAP_H}" fill="#0D4744" rx="14"/>
+    <rect width="${MAP_W}" height="${MAP_H}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="0.5" rx="14"/>
+    <text x="20" y="26" font-size="10" letter-spacing="2.5" fill="rgba(255,255,255,0.45)" font-family="'JetBrains Mono',monospace" font-weight="600">NUSA TENGGARA TIMUR</text>
+    <g>${islands}</g>
+    ${nodes}
+    <rect x="14" y="${MAP_H-36}" width="154" height="24" rx="12" fill="#FFFCF5" stroke="#B44530" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <text x="91" y="${MAP_H-19}" text-anchor="middle" font-size="9.5" fill="#B44530" font-family="Inter,Arial,sans-serif" font-weight="700">+ Kab. Klungkung, Bali</text>
+  </svg>`;
+  document.getElementById(containerId).innerHTML=svgStr;
+  document.querySelectorAll(`#${containerId} .map-node`).forEach(n=>{
+    n.addEventListener('click',()=>opts.onClick&&opts.onClick(n.dataset.key));
+    n.style.cursor='pointer';
+  });
+}
+
+function showWilayahDetail(key){
+  document.querySelectorAll('#mapWilayah .map-node circle.main-circle').forEach(c=>c.style.strokeWidth='2.4');
+  const sel=document.querySelector(`#mapWilayah .map-node[data-key="${CSS.escape(key)}"] .main-circle`);
+  if(sel){sel.style.strokeWidth='4.5';sel.style.stroke='#FFD166';}
+  const tot=D.totalByKab[key]||0, piv=D.pivotWilayah[key];
+  let rows='<div class="md-row" style="opacity:.5;">Belum ada data BNBA</div>';
+  if(piv){const kls=D.klasterOrder.filter(k=>piv[k]>0).sort((a,b)=>piv[b]-piv[a]);if(kls.length)rows=kls.map(k=>`<div class="md-row"><span>${esc(k)}</span><span class="num">${piv[k]}</span></div>`).join('');}
+  document.getElementById('mapDetailWilayah').innerHTML=`<div class="md-kab">${esc(key)}</div><div class="md-sub">Rincian Bantuan ATENSI Tersalurkan</div><div class="md-big">${tot.toLocaleString('id')}</div><div class="md-unit">Total Penerima Manfaat (PM)</div><div class="md-rows">${rows}</div>`;
+}
+function showPendampingDetail(key){
+  document.querySelectorAll('#mapPendamping .map-node circle.main-circle').forEach(c=>c.style.strokeWidth='2.4');
+  const sel=document.querySelector(`#mapPendamping .map-node[data-key="${CSS.escape(key)}"] .main-circle`);
+  if(sel){sel.style.strokeWidth='4.5';sel.style.stroke='#FFD166';}
+  const names=D.pendampingData.filter(r=>r[5]===key);
+  document.getElementById('mapDetailPendamping').innerHTML=`<div class="md-kab">${esc(key)}</div><div class="md-sub">Asal Tenaga Pendamping Sosial</div><div class="md-big">${names.length}</div><div class="md-unit">Orang Pendamping</div><div class="md-names">${names.length?names.map(n=>`<div class="md-name">${esc(n[1])} <span>— ${esc(n[3])}</span></div>`).join(''):'<div class="md-name" style="opacity:.5;">Belum ada data dari wilayah ini</div>'}</div>`;
+}
+
+const asalFull=Object.assign({},Object.fromEntries(Object.keys(D.totalByKab).map(k=>[k,0])),D.asalPendamping);
+buildMap('mapWilayah',D.totalByKab,{maxR:34,steps:[{min:1,c:'#F5A623'},{min:51,c:'#1A6B67'},{min:150,c:'#B44530'}],onClick:showWilayahDetail});
+buildMap('mapPendamping',asalFull,{maxR:28,steps:[{min:1,c:'#F5A623'},{min:4,c:'#1A6B67'},{min:9,c:'#B44530'}],onClick:showPendampingDetail});
+</script></body></html>
